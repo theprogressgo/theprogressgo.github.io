@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The Progress World · Dashboard</title>
+<style>
+@font-face{font-family:"FC Friday";src:local("FC Friday Medium"),url("https://theprogressgo.com/fonts/FC-Friday/FC%20Friday%20Medium.ttf") format("truetype");font-weight:500;font-display:swap}
+:root{--pink:#FF007E;--ink:#2b0a1a;--mute:#8a5a72;--soft:#fff0f7}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 "FC Friday",system-ui,sans-serif;color:var(--ink);background:#fff7fb}
+.top{background:var(--pink);color:#fff;padding:22px max(5vw,16px) 70px;background-image:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px);background-size:32px 32px}
+.top h1{margin:0;font-weight:500;font-size:clamp(26px,5vw,38px);line-height:1.1}
+.top p{margin:4px 0 0;opacity:.9}
+.wrap{max-width:1100px;margin:-50px auto 40px;padding:0 max(4vw,14px);display:grid;gap:14px}
+.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 8px 24px rgba(255,0,126,.10)}
+.card h2{margin:0 0 12px;font-weight:500;font-size:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.kpi b{display:block;font-weight:500;font-size:clamp(30px,6vw,42px);line-height:1.1;color:var(--pink)}
+.kpi span{color:var(--mute);font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 0;border-bottom:1px solid #fde3ef}
+.row:last-child{border:0}
+.row .n{font-variant-numeric:tabular-nums;color:var(--pink);text-align:right}
+.bar{grid-column:1/-1;height:7px;border-radius:4px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pink);border-radius:4px}
+.days{display:flex;align-items:flex-end;gap:3px;height:180px;padding-top:10px}
+.day{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:100%;position:relative}
+.day i{display:block;border-radius:3px 3px 0 0}
+.day .v{background:#ffc2df}.day .c{background:var(--pink)}
+.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:6px}
+.legend{display:flex;gap:14px;font-size:14px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--pink)}
+.legend span.v::before{background:#ffc2df}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid #f7c4dc;border-radius:12px;min-height:46px}
+button{font:inherit;background:var(--pink);color:#fff;border:0;border-radius:12px;padding:12px 18px;min-height:46px;cursor:pointer}
+button.ghost{background:#fff;color:var(--pink);border:1.5px solid var(--pink)}
+.msg{color:var(--mute)}
+.empty{color:var(--mute);padding:8px 0}
+</style>
+</head>
+<body>
+<header class="top"><h1>The Progress World · Dashboard</h1><p id="upd">ยอดคนเข้าหน้าและยอดคลิกของแต่ละปุ่ม</p></header>
+<main class="wrap">
+ <section class="card" id="login">
+  <h2>ใส่รหัสเพื่อดูข้อมูล</h2>
+  <form id="f"><input id="k" type="password" placeholder="รหัส Dashboard" autocomplete="current-password"><button>เข้าดู</button></form>
+  <p class="msg" id="m"></p>
+ </section>
+ <div id="app" hidden style="display:grid;gap:14px">
+  <section class="kpis">
+   <div class="card kpi"><b id="kv">0</b><span>คนเข้าหน้า (ครั้ง)</span></div>
+   <div class="card kpi"><b id="kc">0</b><span>คลิกทั้งหมด</span></div>
+   <div class="card kpi"><b id="kr">0%</b><span>คลิกต่อการเข้าหน้า</span></div>
+   <div class="card kpi"><b id="kt">0</b><span>คนเข้าหน้า วันนี้</span></div>
+  </section>
+  <section class="card">
+   <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">30 วันล่าสุด</h2><div class="legend"><span class="v">เข้าหน้า</span><span>คลิก</span></div></div>
+   <div class="days" id="days"></div><div class="axis"><span id="d0"></span><span>วันนี้</span></div>
+  </section>
+  <div class="grid2">
+   <section class="card"><h2>ปุ่มที่ถูกกดมากที่สุด</h2><div id="keys"></div></section>
+   <div style="display:grid;gap:14px;align-content:start">
+    <section class="card"><h2>คนมาจากไหน</h2><div id="from"></div></section>
+    <section class="card"><h2>อุปกรณ์</h2><div id="dev"></div></section>
+   </div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button id="r">รีเฟรช</button><button class="ghost" id="o">ออกจากระบบ</button></div>
+ </div>
+</main>
+<script>
+{
+ const API = '__API__';
+ const LABELS = {"uni:lin-ee-6j0ognq": "LINE ทางการ สอบเข้ามหาวิทยาลัย", "uni:line-me-ti-g2-zukaoe4on7fmgisio3hs7t7asq": "LINE OpenChat ติวฟรี + แจกข้อสอบ", "uni:theprogressgo-com-courses-": "คอร์สเรียนทั้งหมด", "uni:theprogressgo-com-courses-free-trial-": "ทดลองเรียนฟรี", "uni:theprogressgo-com-exam-": "คลังข้อสอบ & เอกสารแจกฟรี", "uni:theprogressgo-com-pup-klong-": "ฝึกพับกล่องออนไลน์", "uni-social:instagram": "Instagram (มหาวิทยาลัย)", "uni-social:tiktok": "TikTok (มหาวิทยาลัย)", "uni-social:youtube": "YouTube (มหาวิทยาลัย)", "uni-social:facebook": "Facebook (มหาวิทยาลัย)", "uni-social:x": "X (มหาวิทยาลัย)", "m1:lin-ee-qsxpcqa": "LINE ทางการ สอบเข้า ม.1", "m1:theprogressgo-com-courses-": "คอร์สสอบเข้า ม.1", "m1-social:instagram": "Instagram (ม.1)", "m1-social:tiktok": "TikTok (ม.1)", "m1-social:facebook": "Facebook (ม.1)", "m1-social:youtube": "YouTube (ม.1)", "wins:theprogressgo-com-success-": "ความสำเร็จลูกศิษย์", "wins:theprogressgo-com-about-": "เกี่ยวกับเรา & ทีมผู้สอน", "wins:theprogressgo-com-news-": "บทความน่าอ่าน", "social-row:instagram": "Instagram (แถวไอคอนบน)", "social-row:tiktok": "TikTok (แถวไอคอนบน)", "social-row:youtube": "YouTube (แถวไอคอนบน)", "social-row:facebook": "Facebook (แถวไอคอนบน)", "social-row:x": "X (แถวไอคอนบน)", "social-row:line": "LINE (แถวไอคอนบน)", "promo:register-form": "การ์ดรับสมัคร TGAT/คณิต 1", "cta:line-m1": "ปุ่มล่าง LINE ม.1", "cta:line-uni": "ปุ่มล่าง LINE มหาวิทยาลัย"};
+ const FROM = { instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', line: 'LINE', direct: 'เข้าตรง / ไม่ทราบ' };
+ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+ const fmt = n => Number(n).toLocaleString('th-TH');
+ const $ = id => document.getElementById(id);
+ const rows = (obj, map) => {
+  const e = Object.entries(obj).sort((a, b) => b[1] - a[1]);
+  if (!e.length) return '<p class="empty">ยังไม่มีข้อมูล</p>';
+  const max = e[0][1];
+  return e.map(([k, n]) => `<div class="row"><span>${esc(map ? (map[k] || k) : k)}</span><span class="n">${fmt(n)}</span><div class="bar"><i style="width:${(n / max * 100).toFixed(1)}%"></i></div></div>`).join('');
+ };
+ const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+ let key = '';
+ try { key = localStorage.getItem('tpw_key') || ''; } catch (e) {}
+ async function load() {
+  $('m').textContent = 'กำลังโหลด…';
+  try {
+   const d = await fetch(API + '?k=' + encodeURIComponent(key)).then(r => r.json());
+   if (d.error) { $('m').textContent = 'รหัสไม่ถูกต้อง'; $('login').hidden = false; $('app').hidden = true; return; }
+   try { localStorage.setItem('tpw_key', key); } catch (e) {}
+   $('login').hidden = true; $('app').hidden = false; $('m').textContent = '';
+   const today = ymd(new Date());
+   $('kv').textContent = fmt(d.views); $('kc').textContent = fmt(d.clicks);
+   $('kr').textContent = d.views ? Math.round(d.clicks / d.views * 100) + '%' : '0%';
+   $('kt').textContent = fmt((d.daily[today] || {}).v || 0);
+   const days = []; for (let i = 29; i >= 0; i--) { const t = new Date(); t.setDate(t.getDate() - i); days.push(ymd(t)); }
+   const mx = Math.max(1, ...days.map(x => Math.max((d.daily[x] || {}).v || 0, (d.daily[x] || {}).c || 0)));
+   $('days').innerHTML = days.map(x => { const o = d.daily[x] || { v: 0, c: 0 }; return `<div class="day" title="${x} · เข้าหน้า ${o.v} · คลิก ${o.c}"><i class="v" style="height:${o.v / mx * 50}%"></i><i class="c" style="height:${o.c / mx * 50}%"></i></div>`; }).join('');
+   $('d0').textContent = days[0].slice(5).split('-').reverse().join('/');
+   $('keys').innerHTML = rows(d.byKey, LABELS);
+   $('from').innerHTML = rows(d.byFrom, FROM);
+   $('dev').innerHTML = rows(d.byDevice, { mobile: 'มือถือ', desktop: 'คอมพิวเตอร์', tablet: 'แท็บเล็ต' });
+   $('upd').textContent = 'อัปเดตล่าสุด ' + new Date(d.updated).toLocaleString('th-TH');
+  } catch (e) { $('m').textContent = 'โหลดไม่สำเร็จ ลองใหม่อีกครั้ง'; $('login').hidden = false; }
+ }
+ $('f').addEventListener('submit', e => { e.preventDefault(); key = $('k').value.trim(); load(); });
+ $('r').addEventListener('click', load);
+ $('o').addEventListener('click', () => { try { localStorage.removeItem('tpw_key'); } catch (e) {} key = ''; $('app').hidden = true; $('login').hidden = false; });
+ if (key) load(); else $('app').hidden = true;
+}
+</script>
+</body>
+</html>
