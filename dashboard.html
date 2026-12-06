@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>The Progress World · Dashboard</title>
+<title>The Progress World Dashboard</title>
 <style>
 @font-face{font-family:"FC Friday";src:local("FC Friday Medium"),url("https://theprogressgo.com/fonts/FC-Friday/FC%20Friday%20Medium.ttf") format("truetype");font-weight:500;font-display:swap}
 :root{--pink:#FF007E;--ink:#2b0a1a;--mute:#8a5a72;--soft:#fff0f7}
@@ -53,7 +53,7 @@ td:last-child{white-space:normal;color:var(--mute)}
 </style>
 </head>
 <body>
-<header class="top"><h1>The Progress World · Dashboard</h1><p id="upd">ยอดคนเข้าหน้าและยอดคลิกของแต่ละปุ่ม</p></header>
+<header class="top"><h1>The Progress World Dashboard</h1><p id="upd">ยอดคนเข้าหน้าและยอดคลิกของแต่ละปุ่ม</p></header>
 <main class="wrap">
  <section class="card" id="login">
   <h2>ใส่รหัสเพื่อดูข้อมูล</h2>
@@ -86,7 +86,7 @@ td:last-child{white-space:normal;color:var(--mute)}
 <script>
 {
  const API = 'https://script.google.com/macros/s/AKfycby0ralBYSWHAYbDnEW0WP32kfvN8RenIu0Rvr9pWyemQad8_PJTQln9TrqWsSokjqELXQ/exec';
- const LABELS = {"uni:lin-ee-6j0ognq": "LINE ทางการ สอบเข้ามหาวิทยาลัย", "uni:line-me-ti-g2-zukaoe4on7fmgisio3hs7t7asq": "LINE OpenChat ติวฟรี + แจกข้อสอบ", "uni:theprogressgo-com-courses-": "คอร์สเรียนทั้งหมด", "uni:theprogressgo-com-courses-free-trial-": "ทดลองเรียนฟรี", "uni:theprogressgo-com-exam-": "คลังข้อสอบ & เอกสารแจกฟรี", "uni:theprogressgo-com-pup-klong-": "ฝึกพับกล่องออนไลน์", "uni-social:instagram": "Instagram (มหาวิทยาลัย)", "uni-social:tiktok": "TikTok (มหาวิทยาลัย)", "uni-social:youtube": "YouTube (มหาวิทยาลัย)", "uni-social:facebook": "Facebook (มหาวิทยาลัย)", "uni-social:x": "X (มหาวิทยาลัย)", "m1:lin-ee-qsxpcqa": "LINE ทางการ สอบเข้า ม.1", "m1:theprogressgo-com-courses-": "คอร์สสอบเข้า ม.1", "m1-social:instagram": "Instagram (ม.1)", "m1-social:tiktok": "TikTok (ม.1)", "m1-social:facebook": "Facebook (ม.1)", "m1-social:youtube": "YouTube (ม.1)", "wins:theprogressgo-com-success-": "ความสำเร็จลูกศิษย์", "wins:theprogressgo-com-about-": "เกี่ยวกับเรา & ทีมผู้สอน", "wins:theprogressgo-com-news-": "บทความน่าอ่าน", "social-row:instagram": "Instagram (แถวไอคอนบน)", "social-row:tiktok": "TikTok (แถวไอคอนบน)", "social-row:youtube": "YouTube (แถวไอคอนบน)", "social-row:facebook": "Facebook (แถวไอคอนบน)", "social-row:x": "X (แถวไอคอนบน)", "social-row:line": "LINE (แถวไอคอนบน)", "promo:register-form": "การ์ดรับสมัคร TGAT/คณิต 1", "cta:line-m1": "ปุ่มล่าง LINE ม.1", "cta:line-uni": "ปุ่มล่าง LINE มหาวิทยาลัย"};
+ const LABELS = {"uni:lin-ee-6j0ognq": "LINE ทางการ สอบเข้ามหาวิทยาลัย", "uni:line-me-ti-g2-zukaoe4on7fmgisio3hs7t7asq": "LINE OpenChat ติวฟรี + แจกข้อสอบ", "uni:theprogressgo-com-courses-": "คอร์สเรียนทั้งหมด", "uni:theprogressgo-com-courses-free-trial-": "ทดลองเรียนฟรี", "uni:theprogressgo-com-exam-": "คลังข้อสอบ & เอกสารแจกฟรี", "uni:theprogressgo-com-pup-klong-": "ฝึกพับกล่องออนไลน์", "uni-social:instagram": "Instagram (มหาวิทยาลัย)", "uni-social:tiktok": "TikTok (มหาวิทยาลัย)", "uni-social:youtube": "YouTube (มหาวิทยาลัย)", "uni-social:facebook": "Facebook (มหาวิทยาลัย)", "uni-social:x": "X (มหาวิทยาลัย)", "m1:lin-ee-qsxpcqa": "LINE ทางการ สอบเข้า ม.1", "m1:theprogressgo-com-courses-": "คอร์สสอบเข้า ม.1", "m1:theprogressgo-com-courses-free-trial-": "ทดลองเรียนฟรี ม.1", "m1:theprogressgo-com-exam-": "คลังข้อสอบ ม.1", "m1-social:instagram": "Instagram (ม.1)", "m1-social:tiktok": "TikTok (ม.1)", "m1-social:facebook": "Facebook (ม.1)", "m1-social:youtube": "YouTube (ม.1)", "wins:theprogressgo-com-success-": "ความสำเร็จลูกศิษย์", "wins:theprogressgo-com-about-": "เกี่ยวกับเรา & ทีมผู้สอน", "wins:theprogressgo-com-news-": "บทความน่าอ่าน", "social-row:instagram": "Instagram (แถวไอคอนบน)", "social-row:tiktok": "TikTok (แถวไอคอนบน)", "social-row:youtube": "YouTube (แถวไอคอนบน)", "social-row:facebook": "Facebook (แถวไอคอนบน)", "social-row:x": "X (แถวไอคอนบน)", "social-row:line": "LINE (แถวไอคอนบน)", "promo:register-form": "การ์ดรับสมัคร TGAT/คณิต 1", "cta:line-m1": "ปุ่มล่าง LINE ม.1", "cta:line-uni": "ปุ่มล่าง LINE มหาวิทยาลัย"};
  const FROM = { instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', line: 'LINE', direct: 'เข้าตรง / ไม่ทราบ' };
  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
  const fmt = n => Number(n).toLocaleString('th-TH');
@@ -113,7 +113,7 @@ td:last-child{white-space:normal;color:var(--mute)}
   $('ct').textContent = range === 365 ? '1 ปีล่าสุด' : range === 90 ? '3 เดือนล่าสุด' : range + ' วันล่าสุด';
   const mx = Math.max(1, ...days.map(x => Math.max(g(x).v, g(x).c)));
   $('days').style.gap = range > 90 ? '0' : range > 30 ? '1px' : '3px';
-  $('days').innerHTML = days.map(x => `<div class="day" title="${x} · เข้าหน้า ${g(x).v} · คลิก ${g(x).c}"><i class="v" style="height:${g(x).v / mx * 50}%"></i><i class="c" style="height:${g(x).c / mx * 50}%"></i></div>`).join('');
+  $('days').innerHTML = days.map(x => `<div class="day" title="${x} เข้าหน้า ${g(x).v} / คลิก ${g(x).c}"><i class="v" style="height:${g(x).v / mx * 50}%"></i><i class="c" style="height:${g(x).c / mx * 50}%"></i></div>`).join('');
   $('d0').textContent = TH.format(new Date(days[0] + 'T00:00'));
   $('keys').innerHTML = rows(sum(days, 'k'), LABELS);
   $('from').innerHTML = rows(sum(days, 'f'), FROM);
