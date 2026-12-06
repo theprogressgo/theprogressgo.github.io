@@ -38,6 +38,17 @@ input{flex:1;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid #f
 button{font:inherit;background:var(--pink);color:#fff;border:0;border-radius:12px;padding:12px 18px;min-height:46px;cursor:pointer}
 button.ghost{background:#fff;color:var(--pink);border:1.5px solid var(--pink)}
 .msg{color:var(--mute)}
+.ranges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ranges button{background:#fff;color:var(--pink);border:1.5px solid #f7c4dc;min-height:40px;padding:8px 14px}
+.ranges button.on{background:var(--pink);color:#fff;border-color:var(--pink)}
+.sheet{margin-left:auto;color:var(--pink);background:#fff;border-radius:12px;padding:9px 14px;text-decoration:none;border:1.5px solid var(--pink)}
+.tbl{max-height:460px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid #fde3ef;text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:#fff;color:var(--mute);font-weight:500}
+th:first-child,td:first-child,th:last-child,td:last-child{text-align:left}
+td:last-child{white-space:normal;color:var(--mute)}
+@media(max-width:600px){.sheet{margin-left:0}td:last-child,th:last-child{display:none}}
 .empty{color:var(--mute);padding:8px 0}
 </style>
 </head>
@@ -50,14 +61,15 @@ button.ghost{background:#fff;color:var(--pink);border:1.5px solid var(--pink)}
   <p class="msg" id="m"></p>
  </section>
  <div id="app" hidden style="display:grid;gap:14px">
+  <div class="ranges" id="rg"><button data-d="7">7 วัน</button><button data-d="30" class="on">30 วัน</button><button data-d="90">3 เดือน</button><button data-d="365">1 ปี</button><a class="sheet" href="https://docs.google.com/spreadsheets/d/1_xc-_eMC1Hjir30cL07MV4ZDhUYvdgdvOhQlUyUE7t0/edit#gid=1994893840" target="_blank" rel="noopener">เปิด Google Sheet รายวัน ↗</a></div>
   <section class="kpis">
-   <div class="card kpi"><b id="kv">0</b><span>คนเข้าหน้า (ครั้ง)</span></div>
-   <div class="card kpi"><b id="kc">0</b><span>คลิกทั้งหมด</span></div>
+   <div class="card kpi"><b id="kv">0</b><span>คนเข้าหน้า (ช่วงที่เลือก)</span></div>
+   <div class="card kpi"><b id="kc">0</b><span>คลิก (ช่วงที่เลือก)</span></div>
    <div class="card kpi"><b id="kr">0%</b><span>คลิกต่อการเข้าหน้า</span></div>
    <div class="card kpi"><b id="kt">0</b><span>คนเข้าหน้า วันนี้</span></div>
   </section>
   <section class="card">
-   <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">30 วันล่าสุด</h2><div class="legend"><span class="v">เข้าหน้า</span><span>คลิก</span></div></div>
+   <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0" id="ct">30 วันล่าสุด</h2><div class="legend"><span class="v">เข้าหน้า</span><span>คลิก</span></div></div>
    <div class="days" id="days"></div><div class="axis"><span id="d0"></span><span>วันนี้</span></div>
   </section>
   <div class="grid2">
@@ -67,6 +79,7 @@ button.ghost{background:#fff;color:var(--pink);border:1.5px solid var(--pink)}
     <section class="card"><h2>อุปกรณ์</h2><div id="dev"></div></section>
    </div>
   </div>
+  <section class="card"><h2>ยอดรายวัน</h2><div class="tbl"><table><thead><tr><th>วันที่</th><th>เข้าหน้า</th><th>คลิก</th><th>% คลิก</th><th>ปุ่มยอดนิยมของวัน</th></tr></thead><tbody id="tb"></tbody></table></div></section>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button id="r">รีเฟรช</button><button class="ghost" id="o">ออกจากระบบ</button></div>
  </div>
 </main>
@@ -87,6 +100,28 @@ button.ghost{background:#fff;color:var(--pink);border:1.5px solid var(--pink)}
  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
  let key = '';
  try { key = localStorage.getItem('tpw_key') || ''; } catch (e) {}
+ let data = null, range = 30;
+ const sum = (days, f) => { const o = {}; days.forEach(x => { const d = data.daily[x]; if (d) for (const [k, n] of Object.entries(d[f] || {})) o[k] = (o[k] || 0) + n; }); return o; };
+ const TH = new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
+ function render() {
+  const days = []; for (let i = range - 1; i >= 0; i--) { const t = new Date(); t.setDate(t.getDate() - i); days.push(ymd(t)); }
+  const g = x => data.daily[x] || { v: 0, c: 0, k: {} };
+  const V = days.reduce((s, x) => s + g(x).v, 0), C = days.reduce((s, x) => s + g(x).c, 0);
+  $('kv').textContent = fmt(V); $('kc').textContent = fmt(C);
+  $('kr').textContent = V ? Math.round(C / V * 100) + '%' : '0%';
+  $('kt').textContent = fmt(g(ymd(new Date())).v);
+  $('ct').textContent = range === 365 ? '1 ปีล่าสุด' : range === 90 ? '3 เดือนล่าสุด' : range + ' วันล่าสุด';
+  const mx = Math.max(1, ...days.map(x => Math.max(g(x).v, g(x).c)));
+  $('days').style.gap = range > 90 ? '0' : range > 30 ? '1px' : '3px';
+  $('days').innerHTML = days.map(x => `<div class="day" title="${x} · เข้าหน้า ${g(x).v} · คลิก ${g(x).c}"><i class="v" style="height:${g(x).v / mx * 50}%"></i><i class="c" style="height:${g(x).c / mx * 50}%"></i></div>`).join('');
+  $('d0').textContent = TH.format(new Date(days[0] + 'T00:00'));
+  $('keys').innerHTML = rows(sum(days, 'k'), LABELS);
+  $('from').innerHTML = rows(sum(days, 'f'), FROM);
+  $('dev').innerHTML = rows(sum(days, 'd'), { mobile: 'มือถือ', desktop: 'คอมพิวเตอร์', tablet: 'แท็บเล็ต' });
+  $('tb').innerHTML = days.slice().reverse().map(x => { const o = g(x); const top = Object.entries(o.k || {}).sort((a, b) => b[1] - a[1])[0];
+   return `<tr><td>${TH.format(new Date(x + 'T00:00'))}</td><td>${fmt(o.v)}</td><td>${fmt(o.c)}</td><td>${o.v ? Math.round(o.c / o.v * 100) + '%' : '–'}</td><td>${top ? esc(LABELS[top[0]] || top[0]) + ' (' + top[1] + ')' : ''}</td></tr>`; }).join('');
+  document.querySelectorAll('#rg button').forEach(b => b.classList.toggle('on', +b.dataset.d === range));
+ }
  async function load() {
   $('m').textContent = 'กำลังโหลด…';
   try {
@@ -94,20 +129,11 @@ button.ghost{background:#fff;color:var(--pink);border:1.5px solid var(--pink)}
    if (d.error) { $('m').textContent = 'รหัสไม่ถูกต้อง'; $('login').hidden = false; $('app').hidden = true; return; }
    try { localStorage.setItem('tpw_key', key); } catch (e) {}
    $('login').hidden = true; $('app').hidden = false; $('m').textContent = '';
-   const today = ymd(new Date());
-   $('kv').textContent = fmt(d.views); $('kc').textContent = fmt(d.clicks);
-   $('kr').textContent = d.views ? Math.round(d.clicks / d.views * 100) + '%' : '0%';
-   $('kt').textContent = fmt((d.daily[today] || {}).v || 0);
-   const days = []; for (let i = 29; i >= 0; i--) { const t = new Date(); t.setDate(t.getDate() - i); days.push(ymd(t)); }
-   const mx = Math.max(1, ...days.map(x => Math.max((d.daily[x] || {}).v || 0, (d.daily[x] || {}).c || 0)));
-   $('days').innerHTML = days.map(x => { const o = d.daily[x] || { v: 0, c: 0 }; return `<div class="day" title="${x} · เข้าหน้า ${o.v} · คลิก ${o.c}"><i class="v" style="height:${o.v / mx * 50}%"></i><i class="c" style="height:${o.c / mx * 50}%"></i></div>`; }).join('');
-   $('d0').textContent = days[0].slice(5).split('-').reverse().join('/');
-   $('keys').innerHTML = rows(d.byKey, LABELS);
-   $('from').innerHTML = rows(d.byFrom, FROM);
-   $('dev').innerHTML = rows(d.byDevice, { mobile: 'มือถือ', desktop: 'คอมพิวเตอร์', tablet: 'แท็บเล็ต' });
+   data = d; render();
    $('upd').textContent = 'อัปเดตล่าสุด ' + new Date(d.updated).toLocaleString('th-TH');
   } catch (e) { $('m').textContent = 'โหลดไม่สำเร็จ ลองใหม่อีกครั้ง'; $('login').hidden = false; }
  }
+ $('rg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && data) { range = +b.dataset.d; render(); } });
  $('f').addEventListener('submit', e => { e.preventDefault(); key = $('k').value.trim(); load(); });
  $('r').addEventListener('click', load);
  $('o').addEventListener('click', () => { try { localStorage.removeItem('tpw_key'); } catch (e) {} key = ''; $('app').hidden = true; $('login').hidden = false; });
